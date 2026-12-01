@@ -1,0 +1,79 @@
+// Modelo de dados da versão completa do Biofit (PostgreSQL)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StatusAluno {
+  ATIVO
+  INATIVO
+}
+
+model Usuario {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  senhaHash     String
+  criadoEm      DateTime       @default(now())
+  refreshTokens RefreshToken[]
+}
+
+// O refresh token é guardado como hash, nunca em texto puro.
+model RefreshToken {
+  id         Int       @id @default(autoincrement())
+  tokenHash  String    @unique
+  usuarioId  Int
+  usuario    Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  expiraEm   DateTime
+  revogadoEm DateTime?
+  criadoEm   DateTime  @default(now())
+
+  @@index([usuarioId])
+}
+
+model Plano {
+  id         Int         @id @default(autoincrement())
+  nome       String
+  valor      Decimal     @db.Decimal(10, 2)
+  meses      Int
+  freq       Int         @default(3)
+  alunos     Aluno[]
+  pagamentos Pagamento[]
+}
+
+model Aluno {
+  id         Int         @id @default(autoincrement())
+  nome       String
+  cpf        String      @unique
+  telefone   String      @default("")
+  email      String      @default("")
+  planoId    Int?
+  plano      Plano?      @relation(fields: [planoId], references: [id])
+  inicio     DateTime    @db.Date
+  vencimento DateTime?   @db.Date
+  status     StatusAluno @default(ATIVO)
+  criadoEm   DateTime    @default(now())
+  pagamentos Pagamento[]
+
+  @@index([planoId])
+}
+
+// O pagamento guarda o plano vigente na cobrança, para a receita por plano
+// continuar correta mesmo se o aluno trocar de plano depois.
+model Pagamento {
+  id      Int      @id @default(autoincrement())
+  alunoId Int
+  aluno   Aluno    @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+  planoId Int?
+  plano   Plano?   @relation(fields: [planoId], references: [id], onDelete: SetNull)
+  valor   Decimal  @db.Decimal(10, 2)
+  data    DateTime @db.Date
+  status  String   @default("PAGO")
+
+  @@index([alunoId])
+  @@index([data])
+}

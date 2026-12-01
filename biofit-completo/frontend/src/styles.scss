@@ -1,0 +1,87 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$orange-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}
+
+.pagina {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.pagina h1 {
+  font: var(--mat-sys-headline-small);
+  margin: 0 0 16px;
+}
+
+.barra {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.barra .busca {
+  flex: 1;
+  min-width: 220px;
+}
+
+.tabela {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+}
+
+.acoes {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.em-dia {
+  color: #12803c;
+  font-weight: 600;
+}
+
+.inadimplente {
+  color: #c62828;
+  font-weight: 600;
+}
+
+.inativo {
+  color: var(--mat-sys-outline);
+  font-weight: 600;
+}
+
+.campo-largo {
+  width: 100%;
+}
+
+.vazio {
+  padding: 24px;
+  color: var(--mat-sys-outline);
+}
