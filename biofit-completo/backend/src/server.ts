@@ -53,8 +53,14 @@ if (fs.existsSync(path.join(pastaSite, 'index.html'))) {
 
 // No Express 5, erros lançados em rotas assíncronas chegam direto aqui.
 app.use((e: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  if (e instanceof HttpError) return res.status(e.status).json({ erro: e.message });
-  if (e instanceof SyntaxError) return res.status(400).json({ erro: 'Dados inválidos.' });
+  if (e instanceof HttpError) {
+    res.status(e.status).json({ erro: e.message });
+    return;
+  }
+  if (e instanceof SyntaxError) {
+    res.status(400).json({ erro: 'Dados inválidos.' });
+    return;
+  }
   console.error(e);
   res.status(500).json({ erro: 'Erro interno no servidor.' });
 });
